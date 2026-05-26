@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>TaskFlow Pro | Modern Task Management</title>
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(circle at 0% 0%, #0a0f1e, #0a0c15);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(transparent 0px, rgba(59,130,246,0.03) 1px, transparent 2px),
+                repeating-linear-gradient(90deg, transparent 0px, rgba(59,130,246,0.03) 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb-1 { width: 300px; height: 300px; background: #3b82f6; top: -100px; right: -100px; }
+        .orb-2 { width: 250px; height: 250px; background: #8b5cf6; bottom: -80px; left: -80px; animation-delay: -5s; }
+        .orb-3 { width: 200px; height: 200px; background: #06b6d4; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; opacity: 0.1; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        .task-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        /* Header with gradient animation */
+        .header-gradient {
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.1));
+            padding: 2rem 2rem 1.5rem 2rem;
+            border-bottom: 1px solid rgba(59,130,246,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .title {
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .title i {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 1rem;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(59,130,246,0.2);
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            border-color: rgba(59,130,246,0.5);
+            transform: translateY(-2px);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Input Section */
+        .task-input-section {
+            padding: 0 2rem 1rem 2rem;
+        }
+
+        .input-group-custom {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-group-custom input {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59,130,246,0.3);
+            padding: 14px 18px;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: 0.2s;
+            outline: none;
+            color: white;
+        }
+
+        .input-group-custom input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .input-group-custom input::placeholder {
+            color: #64748b;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            padding: 0 28px;
+            border-radius: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary-custom::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary-custom:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary-custom:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+        }
+
+        /* Task List */
+        .task-list-area {
+            padding: 0.5rem 2rem 1.5rem 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar */
+        .task-list-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .task-list-area::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+        }
+
+        .task-list-area::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        .task-card-item {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+            border: 1px solid rgba(59,130,246,0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Delete animation */
+        .task-card-item.deleting {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+                display: none;
+            }
+        }
+
+        .task-card-item:hover {
+            border-color: rgba(59,130,246,0.5);
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateX(5px);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .task-check {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #3b82f6;
+            transition: 0.1s;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            word-break: break-word;
+            padding-right: 10px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            font-size: 1.1rem;
+            padding: 8px 14px;
+            border-radius: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ef4444;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            padding: 1rem 2rem;
+            border-top: 1px solid rgba(59,130,246,0.2);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        canvas {
+            max-height: 150px;
+        }
+
+        /* Footer */
+        .stats-footer {
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(59,130,246,0.2);
+            font-weight: 500;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .badge-custom {
+            background: rgba(59,130,246,0.2);
+            border-radius: 50px;
+            padding: 5px 12px;
+            font-size: 0.75rem;
+        }
+
+        /* Custom Toast Notification (Inside UI) */
+        .ui-toast {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            z-index: 2000;
+            animation: toastSlideIn 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .ui-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .ui-toast.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastFadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        /* Delete Confirmation Modal */
+        .delete-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .delete-modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .delete-modal-content i {
+            font-size: 4rem;
+            color: #ef4444;
+            margin-bottom: 1rem;
+        }
+
+        .delete-modal-content h4 {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .delete-modal-content p {
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-buttons button {
+            padding: 10px 24px;
+            border-radius: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .confirm-delete {
+            background: #ef4444;
+            border: none;
+            color: white;
+        }
+
+        .confirm-delete:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .cancel-delete {
+            background: rgba(100,116,139,0.3);
+            border: 1px solid rgba(100,116,139,0.5);
+            color: white;
+        }
+
+        .cancel-delete:hover {
+            background: rgba(100,116,139,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            .input-group-custom {
+                flex-direction: column;
+            }
+            .btn-primary-custom {
+                justify-content: center;
+                padding: 12px;
+            }
+            .stats-footer {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .ui-toast {
+                top: auto;
+                bottom: 80px;
+                right: 20px;
+                left: 20px;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="task-container">
+    <div class="glass-card">
+        <div class="header-gradient">
+            <div class="title">
+                <i class="bi bi-stars"></i> 
+                TaskFlow Pro
+            </div>
+            <div class="sub">✨ Smart task management with smooth animations</div>
+        </div>
+
+        <!-- Modern Stats Cards -->
+        <div class="stats-grid" style="padding: 1.5rem 2rem 0 2rem;">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">Total Tasks</div>
+                <i class="bi bi-list-check" style="color: #3b82f6; font-size: 1.2rem;"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statCompleted">0</div>
+                <div class="stat-label">Completed</div>
+                <i class="bi bi-check-circle-fill" style="color: #10b981; font-size: 1.2rem;"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statPending">0</div>
+                <div class="stat-label">Pending</div>
+                <i class="bi bi-hourglass-split" style="color: #f59e0b; font-size: 1.2rem;"></i>
+            </div>
+        </div>
+
+        <div class="task-input-section">
+            <div class="input-group-custom">
+                <input type="text" id="taskInput" placeholder="Write a new task... (e.g., 'Complete project report')">
+                <button id="addTaskBtn" class="btn-primary-custom">
+                    <i class="bi bi-plus-lg"></i> Add Task
+                </button>
+            </div>
+        </div>
+
+        <!-- Task List Container -->
+        <div class="task-list-area" id="taskListContainer">
+            <div class="empty-message">
+                <i class="bi bi-inbox"></i> Loading tasks...
+            </div>
+        </div>
+
+        <!-- Analytics Chart -->
+        <div class="chart-container">
+            <canvas id="taskChart"></canvas>
+        </div>
+
+        <div class="stats-footer">
+            <span><i class="bi bi-database"></i> <span id="storageMode">Local Storage</span></span>
+            <span><i class="bi bi-arrow-repeat"></i> Real-time sync</span>
+            <span class="badge-custom"><i class="bi bi-circle-fill" id="statusDot" style="font-size: 8px; color: #ef4444;"></i> <span id="connStatusText">Connecting...</span></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configuration
+    const API_BASE = 'http://127.0.0.1:5000';
+    let useBackend = false;
+    let tasksCache = [];
+    let chart = null;
+    let pendingDelete = null;
+
+    // Custom UI Toast
+    function showUIToast(message, type = 'success') {
+        const existingToast = document.querySelector('.ui-toast');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = `ui-toast ${type === 'error' ? 'error' : (type === 'warning' ? 'warning' : '')}`;
+        
+        const icon = type === 'success' ? 'bi-check-circle-fill' : (type === 'error' ? 'bi-x-circle-fill' : 'bi-exclamation-triangle-fill');
+        
+        toast.innerHTML = `
+            <i class="bi ${icon}" style="font-size: 1.2rem;"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'toastFadeOut 0.3s ease forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Delete confirmation modal
+    function showDeleteConfirm(taskId, taskTitle) {
+        const modal = document.createElement('div');
+        modal.className = 'delete-modal';
+        modal.innerHTML = `
+            <div class="delete-modal-content">
+                <i class="bi bi-trash3-fill"></i>
+                <h4>Delete Task?</h4>
+                <p>Are you sure you want to delete "<strong>${escapeHtml(taskTitle.substring(0, 50))}</strong>"? This action cannot be undone.</p>
+                <div class="modal-buttons">
+                    <button class="cancel-delete">Cancel</button>
+                    <button class="confirm-delete">Delete Task</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        const confirmBtn = modal.querySelector('.confirm-delete');
+        const cancelBtn = modal.querySelector('.cancel-delete');
+        
+        confirmBtn.addEventListener('click', async () => {
+            modal.remove();
+            await performDelete(taskId);
+        });
+        
+        cancelBtn.addEventListener('click', () => {
+            modal.remove();
+        });
+        
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.remove();
+        });
+    }
+
+    async function performDelete(taskId) {
+        // Find task title for animation
+        const taskElement = document.querySelector(`.task-card-item[data-id="${taskId}"]`);
+        const taskTitle = tasksCache.find(t => t.id === taskId)?.title || 'Task';
+        
+        if (taskElement) {
+            taskElement.classList.add('deleting');
+        }
+        
+        // Small delay for animation
+        await new Promise(resolve => setTimeout(resolve, 250));
+        
+        if (useBackend) {
+            try {
+                const res = await fetch(`${API_BASE}/api/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    tasksCache = tasksCache.filter(t => t.id !== taskId);
+                    renderTasks();
+                    saveToLocalStorage();
+                    showUIToast(`🗑️ "${escapeHtml(taskTitle.substring(0, 40))}" deleted successfully!`, 'success');
+                    return;
+                }
+            } catch (err) {
+                console.log('Backend error');
+            }
+        }
+        
+        // Local delete
+        tasksCache = tasksCache.filter(t => t.id !== taskId);
+        renderTasks();
+        saveToLocalStorage();
+        showUIToast(`🗑️ "${escapeHtml(taskTitle.substring(0, 40))}" deleted successfully!`, 'success');
+    }
+
+    function showToast(message, isError = false) {
+        showUIToast(message, isError ? 'error' : 'success');
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function updateChart() {
+        const completed = tasksCache.filter(t => t.completed === true).length;
+        const pending = tasksCache.length - completed;
+        
+        if (chart) {
+            chart.data.datasets[0].data = [completed, pending];
+            chart.update();
+        } else {
+            const ctx = document.getElementById('taskChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending'],
+                    datasets: [{
+                        data: [completed, pending],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderWidth: 0,
+                        borderRadius: 10,
+                        spacing: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function updateStats() {
+        const total = tasksCache.length;
+        const completed = tasksCache.filter(t => t.completed === true).length;
+        const pending = total - completed;
+        
+        document.getElementById('statTotal').innerHTML = total;
+        document.getElementById('statCompleted').innerHTML = completed;
+        document.getElementById('statPending').innerHTML = pending;
+        
+        updateChart();
+    }
+
+    function renderTasks() {
+        const container = document.getElementById('taskListContainer');
+        
+        if (!tasksCache.length) {
+            container.innerHTML = `<div class="empty-message" style="text-align: center; padding: 2rem; color: #64748b;">
+                <i class="bi bi-emoji-smile" style="font-size: 3rem;"></i>
+                <p style="margin-top: 1rem;">No tasks yet. Add your first task above!</p>
+            </div>`;
+            updateStats();
+            return;
+        }
+        
+        const tasksHtml = tasksCache.map(task => {
+            const isCompleted = task.completed === true;
+            const textClass = isCompleted ? 'task-text completed' : 'task-text';
+            const checkedAttr = isCompleted ? 'checked' : '';
+            return `
+                <div class="task-card-item" data-id="${task.id}">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-check" ${checkedAttr} data-id="${task.id}">
+                        <div class="${textClass}">${escapeHtml(task.title)}</div>
+                    </div>
+                    <button class="delete-btn" data-id="${task.id}">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            `;
+        }).join('');
+        
+        container.innerHTML = tasksHtml;
+        
+        // Attach event listeners
+        document.querySelectorAll('.task-check').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const taskId = parseInt(checkbox.getAttribute('data-id'));
+                const isChecked = checkbox.checked;
+                toggleTaskStatus(taskId, isChecked);
+            });
+        });
+        
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const taskId = parseInt(btn.getAttribute('data-id'));
+                const task = tasksCache.find(t => t.id === taskId);
+                if (task) {
+                    showDeleteConfirm(taskId, task.title);
+                }
+            });
+        });
+        
+        updateStats();
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('tasks_backup', JSON.stringify(tasksCache));
+    }
+
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem('tasks_backup');
+        if (saved) {
+            tasksCache = JSON.parse(saved);
+        } else {
+            tasksCache = [
+                { id: 1, title: '🎯 Complete project presentation', completed: false },
+                { id: 2, title: '📧 Reply to important emails', completed: true },
+                { id: 3, title: '💡 Brainstorm new ideas', completed: false },
+                { id: 4, title: '🚀 Deploy application', completed: false }
+            ];
+        }
+        renderTasks();
+    }
+
+    async function checkBackendConnection() {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 2000);
+            const res = await fetch(`${API_BASE}/api/tasks`, { signal: controller.signal });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                useBackend = true;
+                document.getElementById('statusDot').style.color = '#10b981';
+                document.getElementById('connStatusText').innerHTML = 'Live Server';
+                document.getElementById('storageMode').innerHTML = 'Cloud Sync ✓';
+                return true;
+            }
+        } catch (err) {
+            console.log('Backend not available');
+        }
+        useBackend = false;
+        document.getElementById('statusDot').style.color = '#ef4444';
+        document.getElementById('connStatusText').innerHTML = 'Local Mode';
+        document.getElementById('storageMode').innerHTML = 'Local Storage';
+        return false;
+    }
+
+    async function fetchTasks() {
+        if (useBackend) {
+            try {
+                const res = await fetch(`${API_BASE}/api/tasks`);
+                if (res.ok) {
+                    const data = await res.json();
+                    tasksCache = data.tasks || [];
+                    renderTasks();
+                    return;
+                }
+            } catch (err) {}
+        }
+        loadFromLocalStorage();
+    }
+
+    async function addTask(title) {
+        if (!title.trim()) {
+            showUIToast('Please enter a task!', 'error');
+            return false;
+        }
+        
+        if (useBackend) {
+            try {
+                const res = await fetch(`${API_BASE}/api/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: title.trim() })
+                });
+                if (res.ok) {
+                    const savedTask = await res.json();
+                    tasksCache.push(savedTask);
+                    renderTasks();
+                    saveToLocalStorage();
+                    showUIToast(`✨ "${escapeHtml(title.trim().substring(0,40))}" added!`, 'success');
+                    return true;
+                }
+            } catch (err) {
+                showUIToast('Backend error, saving locally', 'error');
+            }
+        }
+        
+        const newTask = {
+            id: Date.now(),
+            title: title.trim(),
+            completed: false
+        };
+        tasksCache.push(newTask);
+        renderTasks();
+        saveToLocalStorage();
+        showUIToast(`✨ "${escapeHtml(title.trim().substring(0,40))}" added!`, 'success');
+        return true;
+    }
+
+    async function toggleTaskStatus(taskId, completedStatus) {
+        if (useBackend) {
+            try {
+                const res = await fetch(`${API_BASE}/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: completedStatus })
+                });
+                if (res.ok) {
+                    const updated = await res.json();
+                    const index = tasksCache.findIndex(t => t.id === taskId);
+                    if (index !== -1) {
+                        tasksCache[index].completed = updated.completed;
+                    }
+                    renderTasks();
+                    saveToLocalStorage();
+                    showUIToast(completedStatus ? '🎉 Great progress! Task completed' : 'Task reopened', 'success');
+                    return;
+                }
+            } catch (err) {}
+        }
+        
+        const index = tasksCache.findIndex(t => t.id === taskId);
+        if (index !== -1) {
+            tasksCache[index].completed = completedStatus;
+            renderTasks();
+            saveToLocalStorage();
+            showUIToast(completedStatus ? '🎉 Great progress! Task completed' : 'Task reopened', 'success');
+        }
+    }
+
+    async function init() {
+        await checkBackendConnection();
+        await fetchTasks();
+        
+        const addBtn = document.getElementById('addTaskBtn');
+        const taskInput = document.getElementById('taskInput');
+        
+        addBtn.addEventListener('click', async () => {
+            const newTitle = taskInput.value;
+            const success = await addTask(newTitle);
+            if (success) taskInput.value = '';
+            taskInput.focus();
+        });
+        
+        taskInput.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const success = await addTask(taskInput.value);
+                if (success) taskInput.value = '';
+            }
+        });
+    }
+    
+    init();
+</script>
+
+</body>
+</html>
